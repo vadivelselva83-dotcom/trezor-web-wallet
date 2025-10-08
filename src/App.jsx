@@ -1,35 +1,34 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import TrezorConnect from "@trezor/connect-web";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [address, setAddress] = useState(null);
+
+  useEffect(() => {
+    TrezorConnect.init({
+      connectSrc: "https://connect.trezor.io/9/", // latest version
+      manifest: {
+        email: "you@example.com",
+        appUrl: "https://yourdomain.com",
+      },
+    });
+  }, []);
+
+  const getAddress = async () => {
+    const result = await TrezorConnect.getAddress({
+      path: "m/44'/0'/0'/0/0",
+      coin: "btc",
+    });
+    if (result.success) setAddress(result.payload.address);
+    else alert(result.payload.error);
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div style={{ padding: 30 }}>
+      <h2>Trezor Web Wallet</h2>
+      <button onClick={getAddress}>Get BTC Address from Trezor</button>
+      {address && <p>Address: {address}</p>}
+    </div>
+  );
 }
-
-export default App
+export default App;
